@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Download & Copy Functions</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { margin: 10px; padding: 10px 20px; cursor: pointer; }
+        .copy-btn { background: #3498db; color: white; border: none; border-radius: 5px; }
+        .pdf-btn { background: #e74c3c; color: white; border: none; border-radius: 5px; }
+        .success { background: #27ae60 !important; }
+    </style>
+</head>
+<body>
+    <h1>Test Download & Copy Functions</h1>
+    
+    <button class="copy-btn" onclick="testCopy()">📋 Copy Text</button>
+    <button class="pdf-btn" onclick="testPDF()">📄 Download PDF</button>
+    
+    <script>
+        // Sample report data
+        const reportData = {
+            summary: "Based on analysis of 3 authoritative sources, key themes include ozone layer depletion, UV radiation effects, and human health impacts. The information from various sources converges on these main points while providing unique perspectives on different aspects of the topic. Ozone layer depletion increases UV-B radiation reaching Earth's surface, causing skin cancer, cataracts, and immune system suppression in humans. Key findings indicate: Environmental agencies monitor ozone levels; WHO recommends sun protection measures; NASA documents recovery progress.\n\nKey Data Points:\n- Source 1: Health and Environmental Effects of Ozone Layer Depletion (epa.gov)\n- Source 2: Ozone Effects on Human Health (nps.gov)\n- Source 3: UV Radiation Health Effects (who.int)",
+            key_insights: [
+                "Ozone layer depletion increases harmful UV-B radiation reaching Earth's surface",
+                "UV radiation is the primary environmental factor causing skin cancer and cataracts",
+                "The Montreal Protocol has been successful in reducing ozone-depleting substances",
+                "Vulnerable populations include children, outdoor workers, and fair-skinned individuals",
+                "Continued monitoring is essential as climate change may affect ozone recovery"
+            ],
+            references: [
+                "https://www.epa.gov/ozone-layer-protection/health-and-environmental-effects-ozone-layer-depletion",
+                "https://www.nps.gov/subjects/air/humanhealth-ozone",
+                "https://www.who.int/uv/health-effects/"
+            ]
+        };
+
+        function testCopy() {
+            const btn = event.target;
+            let reportText = 'AUTONOMOUS WEB RESEARCH AGENT - RESEARCH REPORT\n\n';
+            reportText += 'SUMMARY OF FINDINGS\n';
+            reportText += '==================\n\n';
+            reportText += reportData.summary + '\n\n';
+            
+            reportText += 'KEY INSIGHTS\n';
+            reportText += '============\n\n';
+            reportData.key_insights.forEach((insight, index) => {
+                reportText += `${index + 1}. ${insight}\n`;
+            });
+            reportText += '\n';
+            
+            reportText += 'REFERENCES\n';
+            reportText += '==========\n\n';
+            reportData.references.forEach((ref, index) => {
+                reportText += `${index + 1}. ${ref}\n`;
+            });
+            
+            navigator.clipboard.writeText(reportText).then(() => {
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('success');
+                setTimeout(() => {
+                    btn.textContent = '📋 Copy Text';
+                    btn.classList.remove('success');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Copy failed - please try again');
+            });
+        }
+
+        function testPDF() {
+            const printWindow = window.open('', '_blank');
+            if (!printWindow) {
+                alert('Please allow popups to download PDF');
+                return;
+            }
+
+            const reportContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Research Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; line-height: 1.6; max-width: 800px; margin: 0 auto; padding: 20px; color: #333; }
+                        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+                        h2 { color: #2c3e50; margin-top: 30px; border-left: 4px solid #3498db; padding-left: 15px; }
+                        .summary { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                        .insights { margin: 20px 0; }
+                        .insight-item { margin: 10px 0; padding-left: 20px; position: relative; }
+                        .insight-item:before { content: "•"; position: absolute; left: 0; color: #3498db; font-weight: bold; }
+                        .references { margin: 20px 0; }
+                        .reference-item { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; border-left: 3px solid #27ae60; }
+                        .reference-link { color: #2980b9; text-decoration: none; }
+                        .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #7f8c8d; font-size: 0.9em; }
+                        @media print { body { margin: 0; } .no-print { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <h1>AUTONOMOUS WEB RESEARCH AGENT</h1>
+                    <h2>Research Report</h2>
+                    
+                    <div class="summary">
+                        <h2>Summary of Findings</h2>
+                        <p>${reportData.summary.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    
+                    <div class="insights">
+                        <h2>Key Insights</h2>
+                        ${reportData.key_insights.map(insight => `<div class="insight-item">${insight}</div>`).join('')}
+                    </div>
+                    
+                    <div class="references">
+                        <h2>References</h2>
+                        ${reportData.references.map((ref, index) => `
+                            <div class="reference-item">
+                                <a href="${ref}" target="_blank" class="reference-link">${index + 1}. ${ref}</a>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div class="footer">
+                        <p>This report was generated automatically by the Autonomous Web Research Agent.</p>
+                        <p>Generated on ${new Date().toLocaleString()}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            printWindow.document.write(reportContent);
+            printWindow.document.close();
+            
+            printWindow.onload = () => {
+                setTimeout(() => {
+                    printWindow.print();
+                    printWindow.close();
+                }, 500);
+            };
+        }
+    </script>
+</body>
+</html>
