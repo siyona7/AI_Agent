@@ -36,6 +36,7 @@ frontend/yarn-error.log*
 # Backend
 backend/node_modules/
 backend/.env*
+backend/.env
 backend/__pycache__/
 backend/*.pyc
 backend/*.pyo
